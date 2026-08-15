@@ -1,0 +1,120 @@
+##########################################################################
+# SlideGridX configuration file
+#
+# Options are written by name. If a value is omitted the first option is
+# the default, and ShuffleTime defaults to 10 seconds. Any invalid option
+# aborts the file load. Note that StaggerMode Synchronized on Linux will
+# probably not exhibit perfect synchronization because the window
+# compositors (X11 or Wayland) are inherently asynchronous.
+
+##########################################################################
+# The Playback section settings are as follows:
+#
+# RandomizeMode
+#    ShuffleSequences
+#    Sequential
+#
+# SequenceMode
+#    ByFilename
+#    ByDirectory
+#    ByFullPath
+#    ByTimestamp
+#
+# HighlightMode
+#    SameAsContent
+#    AlwaysShuffle
+#    AlwaysSequential
+#
+# StaggerMode
+#    Staggered
+#    Synchronized
+#
+# ShuffleTime
+#    seconds, 0.5 or greater (default is 10.0)
+#
+# SequenceLength
+#    images per shuffled block (default is 5)
+#
+# HighlightFreq
+#    percentage, 1 to 99 (default is 5)
+#
+# The following are optional and are not shown in the GUI:
+#
+# FileInfoLocation
+#    Top, Center, or Bottom (default is Bottom); position of the file
+#    caption. Center is centered like the grid ID numbers; Top and Bottom
+#    are left-aligned.
+#
+# FileInfoSize
+#    File caption font size (default is 20)
+#
+# FileInfoType
+#    Pathname or Filename (default is Pathname); whether the file caption
+#    shows the full path or just the file name.
+
+##########################################################################
+# The Grid section contains x,y,w,h,a,r where 'a' is AdvanceMode
+# and 'r' is ResizeMode (below). Grid ID numbers are 0-based and
+# sequential, and no more than 10 are currently supported.
+#
+# Note that some Linux display managers may not allow you to use the full
+# screen area. For example, if you choose a position / size that overlaps
+# the KDE Plasma taskbar, it will change the position and size. You may
+# need to experiment with your specific environment.
+#
+# AdvanceMode
+#    Automatic
+#    Manual
+#
+# ResizeMode
+#    LargestDimension
+#    ByWidth
+#    ByHeight
+#    StretchToFit
+#    NoResize
+
+##########################################################################
+# The Content and Highlights sections are simple lists of fully qualified
+# image pathnames, or a path ending in a '*' wildcard. UNC pathnames are
+# permitted but the application will not prompt for credentials.
+# Supported image formats (by file extension):
+# .jpg, .jpeg, .png, .bmp
+
+##########################################################################
+
+
+[Playback]
+RandomizeMode: ShuffleSequences
+SequenceMode: ByFilename
+HighlightMode: AlwaysShuffle
+StaggerMode: Synchronized
+ShuffleTime: 10
+SequenceLength: 7
+HighlightFreq: 15
+FileInfoLocation: Bottom
+FileInfoSize: 20
+FileInfoType: Pathname
+
+[Grids]
+
+# 2K screen divided into 9 grid squares
+#   0,   0,1280,720,Automatic,LargestDimension
+#1280,   0,1280,720,Automatic,LargestDimension
+#2560,   0,1280,720,Automatic,LargestDimension
+#   0, 720,1280,720,Automatic,LargestDimension
+#1280, 720,1280,720,Automatic,LargestDimension
+#2560, 720,1280,720,Automatic,LargestDimension
+#   0,1440,1280,720,Automatic,LargestDimension
+#1280,1440,1280,720,Automatic,LargestDimension
+#2560,1440,1280,720,Automatic,LargestDimension
+
+# dual 2K screen, 3x half-screen regions
+   0,   0,1920,2160,Automatic,LargestDimension
+3840,   0,1920,2160,Automatic,LargestDimension
+5760,   0,1920,2160,Automatic,LargestDimension
+
+[Content]
+/data/Wallpaper/*
+
+[Highlights]
+/data/memes/*

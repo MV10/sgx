@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="sgx.ContentPicker"
+        Title="Add Content"
+        Width="800" Height="500"
+        CanResize="True"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid Margin="8" ColumnDefinitions="*,6,2*">
+
+        <!-- Left third: Directory tree -->
+        <Grid Grid.Column="0" RowDefinitions="*,Auto">
+            <TreeView x:Name="treeDirectories" Grid.Row="0"/>
+            <Button x:Name="btnAddDirectory" Grid.Row="1"
+                    Content="Add directory"
+                    Margin="0,8,0,0" HorizontalAlignment="Stretch"/>
+        </Grid>
+
+        <GridSplitter Grid.Column="1" ResizeDirection="Columns"
+                      HorizontalAlignment="Stretch" Background="Transparent"/>
+
+        <!-- Right two-thirds: File list -->
+        <Grid Grid.Column="2" RowDefinitions="*,Auto">
+            <ListBox x:Name="lstFiles" Grid.Row="0" SelectionMode="Multiple"/>
+            <Button x:Name="btnAddFiles" Grid.Row="1"
+                    Content="Add file(s)"
+                    Margin="0,8,0,0" HorizontalAlignment="Stretch"/>
+        </Grid>
+
+    </Grid>
+</Window>

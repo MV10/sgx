@@ -1,0 +1,197 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="sgx.MainWindow"
+        Title="slidegrid"
+        Width="800" Height="590"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: Playlist Header and Action Buttons -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Playlist" Margin="0,0,0,4"/>
+                <TextBox x:Name="txtPathname" IsReadOnly="True" Height="28"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="12,0,0,0">
+                <Button x:Name="btnPlay" Content="Play" Width="75" Margin="0,0,8,0"/>
+                <Button x:Name="btnHelp" Content="Help..." Width="75" Margin="0,0,8,0"/>
+                <Button x:Name="btnGithub" Content="Github..." Width="75"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Row 1: New/Load/Save Buttons -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button x:Name="btnNew" Content="New..." Width="75" Margin="0,0,6,0"/>
+            <Button x:Name="btnLoad" Content="Load..." Width="75" Margin="0,0,6,0"/>
+            <Button x:Name="btnSave" Content="Save" Width="75"/>
+        </StackPanel>
+
+        <!-- Row 2: List Headers -->
+        <Grid Grid.Row="2" Margin="0,16,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" Text="Grid"/>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <TextBlock Text="Content" VerticalAlignment="Center"/>
+                <Button x:Name="btnContentClear" Content="clear" Margin="8,0,0,0"
+                        Padding="8,2" FontSize="11"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="4" Orientation="Horizontal">
+                <TextBlock Text="Highlights" VerticalAlignment="Center"/>
+                <Button x:Name="btnHilightClear" Content="clear" Margin="8,0,0,0"
+                        Padding="8,2" FontSize="11"/>
+            </StackPanel>
+
+            <TextBlock Grid.Column="6" Text="Preview"/>
+        </Grid>
+
+        <!-- Row 3: Lists and Preview -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Grid List -->
+            <StackPanel Grid.Column="0">
+                <ListBox x:Name="lstGrid" Height="130" FontFamily="Consolas" FontSize="12"/>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button x:Name="btnGridAdd" Content="+" Width="43" Height="36" Margin="0,0,4,0" FontSize="16" FontWeight="Bold"/>
+                    <Button x:Name="btnGridRemove" Content="-" Width="43" Height="36" Margin="0,0,4,0" FontSize="16" FontWeight="Bold"/>
+                    <Button x:Name="btnGridUp" Content="↑" Width="43" Height="36" Margin="0,0,4,0" FontSize="16"/>
+                    <Button x:Name="btnGridDown" Content="↓" Width="43" Height="36" FontSize="16"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Content List -->
+            <StackPanel Grid.Column="2">
+                <ListBox x:Name="lstContent" Height="130" FontFamily="Consolas" FontSize="12"/>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button x:Name="btnContentAdd" Content="+" Width="43" Height="36" Margin="0,0,4,0" FontSize="16" FontWeight="Bold"/>
+                    <Button x:Name="btnContentRemove" Content="-" Width="43" Height="36" Margin="0,0,4,0" FontSize="16" FontWeight="Bold"/>
+                    <Button x:Name="btnContentUp" Content="↑" Width="43" Height="36" Margin="0,0,4,0" FontSize="16"/>
+                    <Button x:Name="btnContentDown" Content="↓" Width="43" Height="36" FontSize="16"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Highlights List -->
+            <StackPanel Grid.Column="4">
+                <ListBox x:Name="lstHighlight" Height="130" FontFamily="Consolas" FontSize="12"/>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button x:Name="btnHilightAdd" Content="+" Width="43" Height="36" Margin="0,0,4,0" FontSize="16" FontWeight="Bold"/>
+                    <Button x:Name="btnHilightRemove" Content="-" Width="43" Height="36" Margin="0,0,4,0" FontSize="16" FontWeight="Bold"/>
+                    <Button x:Name="btnHilightUp" Content="↑" Width="43" Height="36" Margin="0,0,4,0" FontSize="16"/>
+                    <Button x:Name="btnHilightDown" Content="↓" Width="43" Height="36" FontSize="16"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Preview -->
+            <StackPanel Grid.Column="6">
+                <Border BorderBrush="Gray" BorderThickness="1" Height="130">
+                    <Image x:Name="picPreview" Stretch="Uniform"/>
+                </Border>
+                <Button x:Name="btnOpen" Content="Open..." Width="75" Margin="0,4,0,0" HorizontalAlignment="Left"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Row 4: Settings Panels -->
+        <Grid Grid.Row="4" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Grid Settings (Column 0 - under Grid list) -->
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Grid settings" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <ComboBox x:Name="cmbAdvance" Width="190" HorizontalAlignment="Left"/>
+                <ComboBox x:Name="cmbResize" Width="190" Margin="0,6,0,0" HorizontalAlignment="Left"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <TextBlock Text="Shuffle time (secs):" VerticalAlignment="Center"/>
+                    <TextBox x:Name="txtShuffleTime" Width="55" MinWidth="55" Margin="8,0,0,0" Text="4"/>
+                </StackPanel>
+
+                <ComboBox x:Name="cmbStagger" Width="190" Margin="0,6,0,0" HorizontalAlignment="Left"/>
+            </StackPanel>
+
+            <!-- Playback Settings (Column 2 - under Content list) -->
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Playback settings" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <ComboBox x:Name="cmbRandomize" Width="190" HorizontalAlignment="Left"/>
+                <ComboBox x:Name="cmbSequencing" Width="190" Margin="0,6,0,0" HorizontalAlignment="Left"/>
+                <TextBlock Text="Highlight playback" Margin="0,8,0,0"/>
+                <ComboBox x:Name="cmbHighlights" Width="190" Margin="0,6,0,0" HorizontalAlignment="Left"/>
+            </StackPanel>
+
+            <!-- Sequence/Highlight Settings (Column 4 - under Highlights list) -->
+            <StackPanel Grid.Column="4">
+                <StackPanel Orientation="Horizontal" Margin="0,27,0,0">
+                    <TextBlock Text="Max sequence length (+2)" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBox x:Name="txtLength" Width="55" MinWidth="55" Margin="0,6,0,0" HorizontalAlignment="Left" Text="7"/>
+
+                <TextBlock Text="Highlight freq %" Margin="0,12,0,0"/>
+                <TextBox x:Name="txtFreq" Width="55" MinWidth="55" Margin="0,6,0,0" HorizontalAlignment="Left" Text="5"/>
+            </StackPanel>
+
+            <!-- Playback Command Keys (Column 6 - under Preview) -->
+            <StackPanel Grid.Column="6">
+                <TextBlock Text="Playback Command Keys" FontSize="11" FontWeight="Bold" Margin="0,0,0,4"/>
+                <TextBlock FontFamily="Lucida Console, Consolas, Liberation Mono, DejaVu Sans Mono" FontSize="10" LineSpacing="1.5" xml:space="preserve">
+0-9   Set active grid
+~     All active (tilde)
+I     Identify grids
+&#x1F860; &#x1F862;    Previous / Next
+SPC   Auto/manual toggle
+ENT   Highlights toggle
+\     File toggle
+ESC   End playback
+</TextBlock>
+            </StackPanel>
+        </Grid>
+
+        <!-- Row 6: Full Pathname -->
+        <StackPanel Grid.Row="6" Margin="0,12,0,0">
+            <TextBlock Text="Full pathname (content or highlight)" Margin="0,0,0,4"/>
+            <TextBox x:Name="txtFullPathname" IsReadOnly="True" Height="28" FontFamily="Consolas" FontSize="11"/>
+        </StackPanel>
+    </Grid>
+</Window>

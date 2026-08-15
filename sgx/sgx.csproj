@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <None Remove="sample.sgx" />
+      <Content Include="sample.sgx">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </Content>
+      <None Remove="sample_winpaths.sgx" />
+      <Content Include="sample_winpaths.sgx">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Avalonia" Version="12.0.0" />
+      <PackageReference Include="Avalonia.Desktop" Version="12.0.0" />
+      <PackageReference Include="Avalonia.Themes.Fluent" Version="12.0.0" />
+      <PackageReference Include="Avalonia.Fonts.Inter" Version="12.0.0" />
+    </ItemGroup>
+
+</Project>

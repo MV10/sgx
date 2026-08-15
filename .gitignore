@@ -3,6 +3,27 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
 
+# JetBrains Rider
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+/shelf/
+/workspace.xml
+# Rider ignored files
+/modules.xml
+/.idea.sgx.iml
+/contentModel.xml
+/projectSettingsUpdater.xml
+# Ignored default folder with query files
+/queries/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+
 # User-specific files
 *.rsuser
 *.suo
