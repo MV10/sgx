@@ -6,6 +6,16 @@
         CanResize="False"
         WindowStartupLocation="CenterScreen">
 
+    <Window.Styles>
+        <!-- The Fluent default gives ListBoxItem a large MinHeight and vertical
+             padding, which looks double-spaced with these small list fonts.
+             Tighten it so entries pack like a plain text list. -->
+        <Style Selector="ListBoxItem">
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="6,1"/>
+        </Style>
+    </Window.Styles>
+
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -177,12 +187,12 @@
                 <TextBlock Text="Playback Command Keys" FontSize="11" FontWeight="Bold" Margin="0,0,0,4"/>
                 <TextBlock FontFamily="Lucida Console, Consolas, Liberation Mono, DejaVu Sans Mono" FontSize="10" LineSpacing="1.5" xml:space="preserve">
 0-9   Set active grid
-~     All active (tilde)
-I     Identify grids
+ ~    All active (tilde)
+ I    Identify grids
 &#x1F860; &#x1F862;    Previous / Next
 SPC   Auto/manual toggle
 ENT   Highlights toggle
-\     File toggle
+ \    File info toggle
 ESC   End playback
 </TextBlock>
             </StackPanel>

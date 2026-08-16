@@ -95,14 +95,19 @@ public class PlaybackController
             return;
         }
 
+        // All-grids toggle: the backtick key, shifted or not. Matching the
+        // produced character makes it work regardless of keyboard layout or
+        // Oem key-code differences.
+        if (symbol is "`" or "~" || key is Key.OemTilde)
+        {
+            _allGrids = !_allGrids;
+            return;
+        }
+
         switch (key)
         {
             case Key.Escape:
                 Stop();
-                return;
-
-            case Key.OemTilde:
-                _allGrids = !_allGrids;
                 return;
 
             case Key.I:
