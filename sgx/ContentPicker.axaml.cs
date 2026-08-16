@@ -9,7 +9,7 @@ public enum PickerMode { Content, Highlight }
 public partial class ContentPicker : Window
 {
     private static readonly HashSet<string> GraphicsExtensions =
-        [".jpg", ".jpeg", ".png", ".bmp"];
+        [".jpg", ".jpeg", ".png", ".bmp", ".webp"];
 
     private readonly Action<Bitmap?> _previewCallback;
     private readonly Action<IEnumerable<string>> _addFilesCallback;

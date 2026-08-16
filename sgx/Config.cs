@@ -9,7 +9,7 @@ public static class Config
 {
     private static readonly HashSet<string> GraphicsExtensions =
         new(StringComparer.InvariantCultureIgnoreCase)
-        { ".jpg", ".jpeg", ".png", ".bmp" };
+        { ".jpg", ".jpeg", ".png", ".bmp", ".webp" };
 
     // Default font size for the slide file caption.
     public const double DefaultFileInfoSize = 20;

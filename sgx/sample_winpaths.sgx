@@ -70,8 +70,9 @@
 # The Content and Highlights sections are simple lists of fully qualified
 # image pathnames, or a path ending in a '*' wildcard. UNC pathnames are
 # permitted but the application will not prompt for credentials.
+#
 # Supported image formats (by file extension):
-# .jpg, .jpeg, .png, .bmp
+# .jpg, .jpeg, .png, .bmp, .webp
 
 ##########################################################################
 
