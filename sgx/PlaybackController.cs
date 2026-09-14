@@ -141,21 +141,26 @@ public class PlaybackController
     }
 
     // A mouse button on a specific window advances that window's grid and makes
-    // it the active grid.
+    // it the active grid. In all-grids mode the advance applies to every grid and
+    // the mode stays on, matching the keyboard path.
     public void OnPointerButton(int gridId, bool previous)
     {
-        _activeGrid = gridId;
-        _allGrids = false;
-        if (previous) Config.Grids[gridId].Slide.Previous();
-        else Config.Grids[gridId].Slide.Next();
+        if (!_allGrids) _activeGrid = gridId;
+        Apply(g =>
+        {
+            if (previous) g.Slide.Previous();
+            else g.Slide.Next();
+        });
     }
 
     public void OnWheel(int gridId, double delta)
     {
-        _activeGrid = gridId;
-        _allGrids = false;
-        if (delta < 0) Config.Grids[gridId].Slide.Next();
-        else if (delta > 0) Config.Grids[gridId].Slide.Previous();
+        if (!_allGrids) _activeGrid = gridId;
+        Apply(g =>
+        {
+            if (delta < 0) g.Slide.Next();
+            else if (delta > 0) g.Slide.Previous();
+        });
     }
 
     private void Apply(Action<Grid> action)
