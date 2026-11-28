@@ -46,6 +46,9 @@ public class SlideManager
 
     public void ToggleHighlightsOnly()
     {
+        // Highlights-only mode is meaningless without highlights; ignore it.
+        if (Config.Highlights.Count == 0) return;
+
         HighlightsOnly = !HighlightsOnly;
         ShowSlide(0, changeHighlightsMode: true);
     }

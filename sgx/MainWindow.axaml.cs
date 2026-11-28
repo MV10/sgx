@@ -352,8 +352,10 @@ public partial class MainWindow : Window
             foreach (var raw in File.ReadAllLines(path))
             {
                 lineNumber++;
-                var comment = raw.IndexOf('#');
-                var text = (comment >= 0 ? raw[..comment] : raw).Trim();
+                // Only full-line comments are supported; this preserves
+                // '#' characters inside file pathnames.
+                var text = raw.Trim();
+                if (text.StartsWith('#')) continue;
                 currentLine = text;
                 if (text.Length == 0) continue;
 
@@ -488,9 +490,14 @@ public partial class MainWindow : Window
         Config.SequenceMode = (PlaybackSequenceMode)Math.Max(0, cmbSequencing.SelectedIndex);
         Config.HighlightMode = (HighlightPlayback)Math.Max(0, cmbHighlights.SelectedIndex);
         Config.StaggerMode = (PlaybackStaggerMode)Math.Max(0, cmbStagger.SelectedIndex);
-        Config.ShuffleTime = txtShuffleTime.Text.ToDouble(10);
-        Config.SequenceLength = txtLength.Text.ToInt32(5);
-        Config.HighlightFrequency = txtFreq.Text.ToInt32(5);
+        // Clamp to the documented ranges (see the saved-file header): a
+        // non-positive shuffle time strobes the timer, a non-positive
+        // sequence length crashes sequence generation, and a highlight
+        // frequency outside 1..99 can starve the content list (100+ hangs
+        // sequence generation in an infinite loop).
+        Config.ShuffleTime = Math.Max(0.5, txtShuffleTime.Text.ToDouble(10));
+        Config.SequenceLength = Math.Max(1, txtLength.Text.ToInt32(5));
+        Config.HighlightFrequency = Math.Clamp(txtFreq.Text.ToInt32(5), 1, 99);
         Config.FileInfoLocation = _fileInfoLocation;
         Config.FileInfoSize = _fileInfoSize;
         Config.FileInfoType = _fileInfoType;
@@ -631,7 +638,7 @@ public partial class MainWindow : Window
 #   ResizeMode      LargestDimension, ByWidth, ByHeight, StretchToFit, NoResize
 #
 # [Content] and [Highlights] are fully qualified image pathnames or a path
-# ending in a '*' wildcard. Supported formats: .jpg, .jpeg, .png, .bmp
+# ending in a '*' wildcard. Supported formats: .jpg, .jpeg, .png, .bmp, .webp, .gif
 ##########################################################################
 ";
 

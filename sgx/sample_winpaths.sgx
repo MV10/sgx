@@ -72,7 +72,7 @@
 # permitted but the application will not prompt for credentials.
 #
 # Supported image formats (by file extension):
-# .jpg, .jpeg, .png, .bmp, .webp
+# .jpg, .jpeg, .png, .bmp, .webp, .gif
 
 ##########################################################################
 
