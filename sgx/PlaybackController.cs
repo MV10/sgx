@@ -31,7 +31,6 @@ public class PlaybackController
 
     private DispatcherTimer? _timer;
     private int _activeGrid;
-    private int _lastPointerGrid;
     private bool _allGrids;
 
     public PlaybackController(Window editor)
@@ -42,7 +41,6 @@ public class PlaybackController
     public void Start()
     {
         _activeGrid = 0;
-        _lastPointerGrid = 0;
         _allGrids = false;
 
         // Build a window and slide manager for each grid, then load the first
@@ -115,10 +113,9 @@ public class PlaybackController
         // Oem key-code differences.
         if (symbol is "`" or "~" || key is Key.OemTilde)
         {
-            // Leaving all-grids mode: reanchor the active grid to the panel
-            // the pointer last touched, so keystrokes do not keep going to
-            // whatever was active before all-grids mode was enabled.
-            if (_allGrids) _activeGrid = _lastPointerGrid;
+            // All-grids is a pure display mode; the active grid keeps tracking
+            // pointer contact throughout, so no special handling is needed
+            // when the mode ends.
             _allGrids = !_allGrids;
             return;
         }
@@ -164,8 +161,7 @@ public class PlaybackController
     // the mode stays on, matching the keyboard path.
     public void OnPointerButton(int gridId, bool previous)
     {
-        _lastPointerGrid = gridId;
-        if (!_allGrids) _activeGrid = gridId;
+        _activeGrid = gridId;
         Apply(g =>
         {
             if (previous) g.Slide.Previous();
@@ -175,8 +171,7 @@ public class PlaybackController
 
     public void OnWheel(int gridId, double delta)
     {
-        _lastPointerGrid = gridId;
-        if (!_allGrids) _activeGrid = gridId;
+        _activeGrid = gridId;
         Apply(g =>
         {
             if (delta < 0) g.Slide.Next();
