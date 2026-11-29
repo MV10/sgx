@@ -140,11 +140,11 @@ public class SlideWindow : Window, ISlideView
 
     // ISlideView
 
-    public void SetVisible(string pathname) => Acquire(_visible, pathname);
+    public void SetVisible(string pathname) { Acquire(_visible, pathname); DecodeMissing(); }
 
-    public void SetPrev(string pathname) => Acquire(_prev, pathname);
+    public void SetPrev(string pathname) { Acquire(_prev, pathname); DecodeMissing(); }
 
-    public void SetNext(string pathname) => Acquire(_next, pathname);
+    public void SetNext(string pathname) { Acquire(_next, pathname); DecodeMissing(); }
 
     public void Advance(int direction, string pathname)
     {
