@@ -7,11 +7,13 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <InvariantGlobalization>true</InvariantGlobalization>
-        <Version>1.2.0</Version>
         <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+        <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
     </PropertyGroup>
 
     <ItemGroup>
+      <AvaloniaResource Include="Assets\app-icon.png" />
+      <None Remove="Assets\app-icon.ico" />
       <None Remove="sample.sgx" />
       <Content Include="sample.sgx">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>

@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using AvGrid = Avalonia.Controls.Grid;
 
@@ -59,6 +60,8 @@ public class SlideWindow : Window, ISlideView
         // panel (moving the requested area partly off-screen).
         Topmost = true;
         WindowStartupLocation = WindowStartupLocation.Manual;
+        Icon = new WindowIcon(
+            AssetLoader.Open(new Uri("avares://sgx/Assets/app-icon.png")));
 
         // Grid definitions are in physical pixels; window size is in device
         // independent units, so convert by the target screen's scaling.
