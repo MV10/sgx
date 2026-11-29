@@ -33,7 +33,8 @@
 #    seconds, 0.5 or greater (default is 10.0)
 #
 # SequenceLength
-#    images per shuffled block (default is 5)
+#    maximum images per shuffled block (default is 5); actual
+#    block sizes vary, up to two images longer
 #
 # HighlightFreq
 #    percentage, 1 to 99 (default is 5)

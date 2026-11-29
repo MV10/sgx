@@ -7,7 +7,9 @@ namespace sgx;
 
 public static class Config
 {
-    private static readonly HashSet<string> GraphicsExtensions =
+    // Single source of truth for supported image extensions; used by the
+    // content picker's file list as well as playback expansion.
+    public static readonly HashSet<string> GraphicsExtensions =
         new(StringComparer.InvariantCultureIgnoreCase)
         { ".jpg", ".jpeg", ".png", ".bmp", ".webp", ".gif" };
 

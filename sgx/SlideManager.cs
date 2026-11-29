@@ -8,7 +8,9 @@ public class SlideManager
 {
     public Grid ForGrid { get; private set; }
 
-    public DateTime AutoAdvanceTime = DateTime.MaxValue;
+    // Monotonic: the tick time when the next auto-advance fires
+    // (Stopwatch-based, immune to wall-clock changes).
+    public TimeSpan AutoAdvanceTime { get; private set; } = TimeSpan.MaxValue;
 
     private readonly Random random = new();
     private readonly List<int> PlaybackSequence = new();
@@ -20,6 +22,7 @@ public class SlideManager
     public SlideManager(Grid grid)
     {
         ForGrid = grid;
+        PlaybackController.StartClock();
         AutoAdvance = (ForGrid.AdvanceMode == GridAdvanceMode.Automatic);
         GetPlaybackSequence();
         PlaybackIndex = 0;
@@ -208,12 +211,12 @@ public class SlideManager
     {
         if (!AutoAdvance)
         {
-            AutoAdvanceTime = DateTime.MaxValue;
+            AutoAdvanceTime = TimeSpan.MaxValue;
             return;
         }
 
         double stagger = (Config.StaggerMode == PlaybackStaggerMode.Staggered) ? random.Next(1000) - 500 : 0;
-        AutoAdvanceTime = DateTime.Now.AddSeconds(Config.ShuffleTime + stagger);
+        AutoAdvanceTime = PlaybackController.Now + TimeSpan.FromSeconds(Config.ShuffleTime + stagger);
     }
 
     private void ShowSlide(int direction = 0, bool changeHighlightsMode = false)

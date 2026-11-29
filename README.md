@@ -4,6 +4,10 @@ A simple multi-monitor or tiled-window slideshow program for events or parties.
 
 Runs on Windows or Linux. No install necessary, unarchive it and run sgx directly.
 
+Note: display-area positioning (X,Y) is only reliable on X11 (Windows is also
+fine). Wayland has not been tested and does not support arbitrary window
+positioning; results there may vary with your compositor.
+
 Features:
 * Up to 10 display areas, either full-screen or defined regions
 * Automatic or manual advance

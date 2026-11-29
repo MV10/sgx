@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -12,6 +13,18 @@ namespace sgx;
 public class PlaybackController
 {
     private static readonly TimeSpan IdentifyDuration = TimeSpan.FromSeconds(1.5);
+
+    // Monotonic show clock shared by the slide managers. Wall-clock time
+    // (DateTime.Now) misbehaves when the system clock is stepped by NTP or
+    // resumes from suspend; elapsed high-resolution time does not.
+    private static readonly Stopwatch ClockValue = new();
+
+    public static TimeSpan Now => ClockValue.Elapsed;
+
+    public static void StartClock()
+    {
+        if (!ClockValue.IsRunning) ClockValue.Start();
+    }
 
     private readonly Window _editor;
     private readonly List<SlideWindow> _windows = new();
@@ -74,7 +87,7 @@ public class PlaybackController
 
     private void OnTick(object? sender, EventArgs e)
     {
-        var now = DateTime.Now;
+        var now = Now;
         foreach (var grid in Config.Grids)
         {
             if (now >= grid.Slide.AutoAdvanceTime) grid.Slide.Next();

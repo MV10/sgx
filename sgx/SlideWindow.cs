@@ -23,14 +23,25 @@ public class SlideWindow : Window, ISlideView
     private readonly OutlinedText _caption;   // file caption, toggled by the file key
     private readonly OutlinedText _identify;  // large grid number, flashed by the identify key
 
-    private Bitmap? _visible;
-    private Bitmap? _prev;
-    private Bitmap? _next;
+    // One slot per role (visible / prev / next). A slot owns its bitmap: a
+    // bitmap lives in exactly one slot, moves between slots on advance, and
+    // is disposed when it leaves the three-slot window or the window closes.
+    // Decoding runs on a worker thread so large images never stall the UI
+    // thread; generation counters let stale decode results be discarded.
+    private sealed class Slot
+    {
+        public string Path = string.Empty;
+        public Bitmap? Bitmap;
+        public int Generation;
+        public int PendingGeneration = -1;
+    }
 
-    private string _visiblePath = string.Empty;
-    private string _prevPath = string.Empty;
-    private string _nextPath = string.Empty;
+    private readonly Slot _visible = new();
+    private readonly Slot _prev = new();
+    private readonly Slot _next = new();
+    private int _generations;
 
+    private bool _closed;
     private DispatcherTimer? _identifyTimer;
 
     public SlideWindow(Grid grid, PlaybackController controller, Screens screens)
@@ -106,6 +117,7 @@ public class SlideWindow : Window, ISlideView
         PointerWheelChanged += OnPointerWheel;
 
         Opened += OnOpened;
+        Closed += OnClosed;
     }
 
     private void OnOpened(object? sender, EventArgs e)
@@ -125,50 +137,101 @@ public class SlideWindow : Window, ISlideView
 
     // ISlideView
 
-    public void SetVisible(string pathname)
-    {
-        SwapVisible(Load(pathname), pathname);
-    }
+    public void SetVisible(string pathname) => Acquire(_visible, pathname);
 
-    public void SetPrev(string pathname)
-    {
-        _prev?.Dispose();
-        _prev = Load(pathname);
-        _prevPath = pathname;
-    }
+    public void SetPrev(string pathname) => Acquire(_prev, pathname);
 
-    public void SetNext(string pathname)
-    {
-        _next?.Dispose();
-        _next = Load(pathname);
-        _nextPath = pathname;
-    }
+    public void SetNext(string pathname) => Acquire(_next, pathname);
 
     public void Advance(int direction, string pathname)
     {
+        // Rotate the slot contents; the bitmap leaving the three-slot window
+        // (the old prev on forward, the old next on backward) is disposed.
         if (direction == +1)
         {
-            _prev?.Dispose();
-            _prev = _visible;
-            _prevPath = _visiblePath;
-            _visible = _next;
-            _visiblePath = _nextPath;
-            _next = Load(pathname);
-            _nextPath = pathname;
+            var dropped = _prev.Bitmap;
+            Transfer(_prev, _visible);
+            Transfer(_visible, _next);
+            Acquire(_next, pathname);
+            dropped?.Dispose();
         }
         else if (direction == -1)
         {
-            _next?.Dispose();
-            _next = _visible;
-            _nextPath = _visiblePath;
-            _visible = _prev;
-            _visiblePath = _prevPath;
-            _prev = Load(pathname);
-            _prevPath = pathname;
+            var dropped = _next.Bitmap;
+            Transfer(_next, _visible);
+            Transfer(_visible, _prev);
+            Acquire(_prev, pathname);
+            dropped?.Dispose();
+        }
+        else return;
+
+        _image.Source = _visible.Bitmap;
+        UpdateCaption();
+        DecodeMissing();
+    }
+
+    // Moves a slot's content to another slot (ownership transfers; the
+    // source slot is left empty for its next Acquire).
+    private static void Transfer(Slot dst, Slot src)
+    {
+        dst.Path = src.Path;
+        dst.Bitmap = src.Bitmap;
+        dst.Generation = src.Generation;
+        dst.PendingGeneration = src.PendingGeneration;
+
+        src.Path = string.Empty;
+        src.Bitmap = null;
+        src.PendingGeneration = -1;
+    }
+
+    // Sets a slot's path, keeping the existing bitmap when it is already the
+    // bitmap for that path; otherwise the bitmap is (re)decoded async.
+    private void Acquire(Slot slot, string pathname)
+    {
+        slot.Generation = ++_generations;
+        if (string.Equals(slot.Path, pathname, StringComparison.Ordinal) && slot.Bitmap != null)
+        {
+            slot.PendingGeneration = slot.Generation;
+            return;
         }
 
-        _image.Source = _visible;
-        UpdateCaption();
+        slot.Path = pathname;
+        slot.Bitmap = null;
+        slot.PendingGeneration = -1;
+    }
+
+    private void DecodeMissing()
+    {
+        TryDecode(_visible);
+        TryDecode(_prev);
+        TryDecode(_next);
+    }
+
+    private void TryDecode(Slot slot)
+    {
+        if (_closed || slot.Bitmap != null || slot.Path.Length == 0) return;
+        if (slot.PendingGeneration == slot.Generation) return; // decode already pending
+
+        slot.PendingGeneration = slot.Generation;
+        _ = DecodeAsync(slot, slot.Path, slot.Generation);
+    }
+
+    private async Task DecodeAsync(Slot slot, string pathname, int generation)
+    {
+        var bitmap = await Task.Run(() => Load(pathname));
+
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            // The slot was reassigned or the window closed while decoding.
+            if (_closed || slot.Generation != generation)
+            {
+                bitmap?.Dispose();
+                return;
+            }
+
+            slot.Bitmap = bitmap;
+            if (slot == _visible) _image.Source = bitmap;
+        });
     }
 
     // Overlays
@@ -211,26 +274,30 @@ public class SlideWindow : Window, ISlideView
 
     // Helpers
 
-    private void SwapVisible(Bitmap? bitmap, string pathname)
+    private void OnClosed(object? sender, EventArgs e)
     {
-        _visible?.Dispose();
-        _visible = bitmap;
-        _visiblePath = pathname;
-        _image.Source = _visible;
-        UpdateCaption();
+        _closed = true;
+        _identifyTimer?.Stop();
+        _identifyTimer = null;
+        foreach (var slot in new[] { _visible, _prev, _next })
+        {
+            slot.Bitmap?.Dispose();
+            slot.Bitmap = null;
+            slot.Path = string.Empty;
+        }
     }
 
     private void UpdateCaption()
     {
-        if (string.IsNullOrEmpty(_visiblePath))
+        if (string.IsNullOrEmpty(_visible.Path))
         {
             _caption.Text = string.Empty;
             return;
         }
 
         _caption.Text = Config.FileInfoType == FileInfoType.Filename
-            ? Path.GetFileName(_visiblePath)
-            : _visiblePath;
+            ? Path.GetFileName(_visible.Path)
+            : _visible.Path;
     }
 
     private static Bitmap? Load(string pathname)

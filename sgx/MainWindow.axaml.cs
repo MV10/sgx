@@ -101,7 +101,7 @@ public partial class MainWindow : Window
 
     private async Task OpenContentPicker(PickerMode mode, ListBox targetList)
     {
-        picPreview.Source = null;
+        ReplacePreview(null);
         targetList.SelectedItems?.Clear();
 
         var picker = new ContentPicker(
@@ -121,7 +121,7 @@ public partial class MainWindow : Window
             });
 
         await picker.ShowDialog(this);
-        picPreview.Source = null;
+        ReplacePreview(null);
     }
 
     // Content / Highlights list management
@@ -160,15 +160,23 @@ public partial class MainWindow : Window
 
         if (item.IsWildcardPath())
         {
-            picPreview.Source = null;
+            ReplacePreview(null);
             return;
         }
 
-        try { picPreview.Source = new Bitmap(item); }
-        catch { picPreview.Source = null; }
+        try { ReplacePreview(new Bitmap(item)); }
+        catch { ReplacePreview(null); }
     }
 
-    // Grid list management
+        // Disposes the previous preview bitmap before installing the new one so
+    // repeated list selections do not accumulate undisposed bitmaps.
+    private void ReplacePreview(Bitmap? bitmap)
+    {
+        (picPreview.Source as Bitmap)?.Dispose();
+        picPreview.Source = bitmap;
+    }
+
+// Grid list management
 
     private async void OnGridAddClick(object? sender, RoutedEventArgs e)
     {
@@ -623,7 +631,8 @@ public partial class MainWindow : Window
 #   HighlightMode   SameAsContent, AlwaysShuffle, AlwaysSequential
 #   StaggerMode     Staggered, Synchronized
 #   ShuffleTime     seconds, 0.5 or greater (default 10.0)
-#   SequenceLength  images per shuffled block (default 5)
+#   SequenceLength  maximum images per shuffled block (default 5); actual
+#                   block sizes vary, up to two images longer
 #   HighlightFreq   percent chance, 1 to 99 (default 5)
 #
 # The following are optional and are not shown in the GUI:

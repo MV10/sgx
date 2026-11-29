@@ -1,5 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 
 namespace sgx;
@@ -8,9 +10,6 @@ public enum PickerMode { Content, Highlight }
 
 public partial class ContentPicker : Window
 {
-    private static readonly HashSet<string> GraphicsExtensions =
-        [".jpg", ".jpeg", ".png", ".bmp", ".webp", ".gif"];
-
     private readonly Action<Bitmap?> _previewCallback;
     private readonly Action<IEnumerable<string>> _addFilesCallback;
     private readonly Action<string> _addDirectoryCallback;
@@ -91,7 +90,14 @@ public partial class ContentPicker : Window
                 item.Items.Add(CreateTreeItem(name, dir));
             }
         }
-        catch { }
+        catch (UnauthorizedAccessException)
+        {
+            // inaccessible directory: it appears as an empty leaf
+        }
+        catch (Exception ex)
+        {
+            ShowWarning("Directories", $"Unable to read '{path}': {ex.Message}");
+        }
     }
 
     private void OnTreeSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -113,15 +119,35 @@ public partial class ContentPicker : Window
         try
         {
             var files = Directory.GetFiles(directory)
-                .Where(f => GraphicsExtensions.Contains(
-                    Path.GetExtension(f).ToLowerInvariant()))
+                .Where(IsListableImage)
                 .Order()
                 .Select(f => new FileItem(f))
                 .ToList();
 
             lstFiles.ItemsSource = files;
         }
-        catch { }
+        catch (Exception ex)
+        {
+            ShowWarning("File list", $"Unable to read '{directory}': {ex.Message}");
+        }
+    }
+
+    // Playback ignores hidden and system files (Config.AddFile); the picker's
+    // list must agree, or entries could be added that are silently dropped.
+    private static bool IsListableImage(string pathname)
+    {
+        if (!Config.GraphicsExtensions.Contains(Path.GetExtension(pathname)))
+            return false;
+
+        try
+        {
+            var attributes = File.GetAttributes(pathname);
+            return (attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0;
+        }
+        catch
+        {
+            return false;   // vanished / unreadable since the directory scan
+        }
     }
 
     private void OnFileSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -152,5 +178,33 @@ public partial class ContentPicker : Window
 
         if (selected?.Count > 0)
             _addFilesCallback(selected);
+    }
+
+    private void ShowWarning(string title, string message)
+    {
+        var ok = new Button { Content = "OK", Width = 80, IsDefault = true };
+        ok.Classes.Add("accent");
+
+        var dialog = new Window
+        {
+            Title = title,
+            Width = 380,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel
+            {
+                Margin = new Avalonia.Thickness(16),
+                Spacing = 16,
+                Children =
+                {
+                    new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+                    ok
+                }
+            }
+        };
+
+        ok.Click += (_, _) => dialog.Close();
+        _ = dialog.ShowDialog(this);
     }
 }
