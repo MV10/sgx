@@ -117,7 +117,14 @@ public class PlaybackController
             // pointer contact throughout, so no special handling is needed
             // when the mode ends.
             _allGrids = !_allGrids;
-            Console.WriteLine($"sgx: all-grids -> {_allGrids} (active={_activeGrid})");
+            if (_allGrids)
+            {
+                foreach (var window in _windows) window.FlashIdentify(IdentifyDuration);
+            }
+            else
+            {
+                _windows[_activeGrid].FlashIdentify(IdentifyDuration);
+            }
             return;
         }
 
