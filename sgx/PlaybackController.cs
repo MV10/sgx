@@ -117,6 +117,7 @@ public class PlaybackController
             // pointer contact throughout, so no special handling is needed
             // when the mode ends.
             _allGrids = !_allGrids;
+            Console.WriteLine($"sgx: all-grids -> {_allGrids} (active={_activeGrid})");
             return;
         }
 
@@ -171,7 +172,11 @@ public class PlaybackController
 
     // Pointer contact without an advance (middle-click): select the grid.
     public void OnPointerSelect(int gridId)
-        => _activeGrid = gridId;
+    {
+        Console.WriteLine($"sgx: select grid={gridId} (was {_activeGrid}, all={_allGrids})");
+        _activeGrid = gridId;
+        _windows[gridId].FlashIdentify(IdentifyDuration);
+    }
 
     // Wheel scroll advances the grid beneath the pointer without changing
     // the selection, like scrolling a desktop window without focusing it.
