@@ -173,15 +173,26 @@ public class PlaybackController
     public void OnPointerSelect(int gridId)
         => _activeGrid = gridId;
 
-    // Wheel scroll advances without changing the selection, like scrolling
-    // a desktop window without focusing it.
+    // Wheel scroll advances the grid beneath the pointer without changing
+    // the selection, like scrolling a desktop window without focusing it.
+    // In all-grids mode every grid advances, matching the other inputs.
     public void OnWheel(int gridId, double delta)
     {
-        Apply(g =>
+        if (_allGrids)
         {
-            if (delta < 0) g.Slide.Next();
-            else if (delta > 0) g.Slide.Previous();
-        });
+            foreach (var grid in Config.Grids)
+                Step(grid, delta);
+        }
+        else if (gridId >= 0 && gridId < Config.Grids.Count)
+        {
+            Step(Config.Grids[gridId], delta);
+        }
+    }
+
+    private void Step(Grid grid, double delta)
+    {
+        if (delta < 0) grid.Slide.Next();
+        else if (delta > 0) grid.Slide.Previous();
     }
 
     private void Apply(Action<Grid> action)
