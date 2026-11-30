@@ -173,9 +173,10 @@ public class PlaybackController
     public void OnPointerSelect(int gridId)
         => _activeGrid = gridId;
 
+    // Wheel scroll advances without changing the selection, like scrolling
+    // a desktop window without focusing it.
     public void OnWheel(int gridId, double delta)
     {
-        _activeGrid = gridId;
         Apply(g =>
         {
             if (delta < 0) g.Slide.Next();
