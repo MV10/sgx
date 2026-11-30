@@ -266,7 +266,6 @@ public class SlideWindow : Window, ISlideView
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         var props = e.GetCurrentPoint(this).Properties;
-        Console.WriteLine($"sgx: press grid={_grid.Id} L={props.IsLeftButtonPressed} M={props.IsMiddleButtonPressed} R={props.IsRightButtonPressed}");
         if (props.IsLeftButtonPressed) _controller.OnPointerButton(_grid.Id, previous: true);
         else if (props.IsRightButtonPressed) _controller.OnPointerButton(_grid.Id, previous: false);
         else if (props.IsMiddleButtonPressed) _controller.OnPointerSelect(_grid.Id);

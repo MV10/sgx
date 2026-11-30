@@ -180,7 +180,6 @@ public class PlaybackController
     // Pointer contact without an advance (middle-click): select the grid.
     public void OnPointerSelect(int gridId)
     {
-        Console.WriteLine($"sgx: select grid={gridId} (was {_activeGrid}, all={_allGrids})");
         _activeGrid = gridId;
         _windows[gridId].FlashIdentify(IdentifyDuration);
     }
