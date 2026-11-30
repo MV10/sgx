@@ -169,6 +169,10 @@ public class PlaybackController
         });
     }
 
+    // Pointer contact without an advance (middle-click): select the grid.
+    public void OnPointerSelect(int gridId)
+        => _activeGrid = gridId;
+
     public void OnWheel(int gridId, double delta)
     {
         _activeGrid = gridId;

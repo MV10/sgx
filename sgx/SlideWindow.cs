@@ -268,6 +268,7 @@ public class SlideWindow : Window, ISlideView
         var props = e.GetCurrentPoint(this).Properties;
         if (props.IsLeftButtonPressed) _controller.OnPointerButton(_grid.Id, previous: true);
         else if (props.IsRightButtonPressed) _controller.OnPointerButton(_grid.Id, previous: false);
+        else if (props.IsMiddleButtonPressed) _controller.OnPointerSelect(_grid.Id);
     }
 
     private void OnPointerWheel(object? sender, PointerWheelEventArgs e)
